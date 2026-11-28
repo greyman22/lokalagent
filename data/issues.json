@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "preview-api-mismatch",
+      "title": "Generatorn behöver verifiera preview-kompatibilitet före avslut",
+      "text": "Hello world använde prompt(), som blockerades. Instruktion och varning finns; validate_site och byggscenariots DOM-prov ska hindra återfall. Följ upp med riktiga körningar.",
+      "status": "resolved",
+      "source": "Observerat i Hello world",
+      "createdAt": "2026-11-27T18:45:57.239Z",
+      "updatedAt": "2026-11-27T19:45:55.114Z",
+      "occurrences": 1,
+      "evidence": [
+        "hello-world-prompt"
+      ],
+      "resolution": {
+        "at": "2026-11-27T19:45:55.114Z",
+        "summary": "Statisk sajtgranskning är nu en obligatorisk slutkontroll för skapauppgifter med webbfiler. Misslyckande kräver verkligt rättningsförsök och kan inte rapporteras som klart.",
+        "evidence": [
+          "build-2026-11-27T19-13-55-418Z-364d1e: 23 PASS",
+          "test/sources.test.mjs: blockerad prompt rättas före avslut"
+        ]
+      }
+    },
+    {
+      "id": "model-latency",
+      "title": "Lång modellväntan",
+      "text": "Över 90 sekunder modellarbete i ett moment. Utred mindre kontext, kortare utdata, återanvändning och modellval.",
+      "status": "in-progress",
+      "source": "Automatisk observation",
+      "createdAt": "2026-11-27T19:18:11.748Z",
+      "updatedAt": "2026-11-28T09:14:21.865Z",
+      "occurrences": 2,
+      "evidence": [
+        "29ea472490ddddae45a9",
+        "d4d3b363434326379de3454c"
+      ],
+      "progress": {
+        "at": "2026-11-27T19:45:55.114Z",
+        "changes": [
+          "Relevant kunskapsurval med begränsad storlek i stället för alla recept",
+          "Adaptiv 8192/16384-kontext och kort slutrapport",
+          "3072 max utdatatoken",
+          "replace_in_file för små kodändringar utan full filgenerering",
+          "Registrerar prompt-/utdatatoken och token/sekund",
+          "Ingen automatisk extra LLM-eftergranskning"
+        ],
+        "remaining": "Kör det verkliga byggscenariot igen för att mäta effekten på samma dator och modell. Arkiveras inte innan prestandan verifierats.",
+        "evidence": [
+          "test/sources.test.mjs: kompakt kontext, patchverktyg och tokenmätning"
+        ]
+      }
+    },
+    {
+      "id": "reflection-failed",
+      "title": "Granskning av lärdomar kunde inte slutföras",
+      "text": "The operation was aborted due to timeout",
+      "status": "resolved",
+      "source": "Automatisk observation",
+      "createdAt": "2026-11-27T19:18:56.778Z",
+      "updatedAt": "2026-11-27T19:45:55.114Z",
+      "occurrences": 1,
+      "evidence": [
+        "29ea472490ddddae45a9"
+      ],
+      "resolution": {
+        "at": "2026-11-27T19:45:55.114Z",
+        "summary": "Rutinmässiga lärdomar samlas deterministiskt utan extra LLM-anrop. Fördjupad eftergranskning är ett explicit, avstängt standardval med mindre underlag, 350 utdatatoken och 20 sekunders gräns.",
+        "evidence": [
+          "sources.settings: deepReview=false",
+          "test/progress.test.mjs: moment avslutas och bevaras utan eftergranskningsmodell",
+          "test/learning-scenario.test.mjs: kandidater och observerade brister sparas"
+        ]
+      }
+    },
+    {
+      "title": "Regression: HTTP-headers före svarskroppen och tester med riktig server",
+      "text": "Preview satte CORS-header efter writeHead; ERR_HTTP_HEADERS_SENT ledde till ett andra felsvar och serverkrasch.",
+      "status": "resolved",
+      "source": "Användarkopplad reproduktion",
+      "id": "ccfa0d3f752f822b",
+      "createdAt": "2026-11-27T21:47:49.650Z",
+      "updatedAt": "2026-11-27T21:47:50.134Z",
+      "occurrences": 1,
+      "evidence": [
+        "regression-link"
+      ]
+    }
+  ]
+}

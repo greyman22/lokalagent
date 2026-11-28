@@ -1,0 +1,23 @@
+import {mkdir,readFile,writeFile,rename,lstat,realpath,unlink} from 'node:fs/promises';
+import path from 'node:path';
+import {hash,writeProjectFile} from './workspace-files.mjs';
+export function lineDiff(before='',after=''){
+ const a=before.split('\n'),b=after.split('\n');let start=0;while(start<a.length&&start<b.length&&a[start]===b[start])start++;let end=0;while(end<a.length-start&&end<b.length-start&&a[a.length-1-end]===b[b.length-1-end])end++;
+ const lines=[];const add=(kind,text,oldLine,newLine)=>lines.push({kind,text,oldLine,newLine});for(let i=Math.max(0,start-3);i<start;i++)add('context',a[i],i+1,i+1);
+ for(let i=start;i<a.length-end;i++)add('remove',a[i],i+1,null);for(let i=start;i<b.length-end;i++)add('add',b[i],null,i+1);
+ for(let i=0;i<Math.min(3,end);i++)add('context',a[a.length-end+i],a.length-end+i+1,b.length-end+i+1);
+ return {lines:lines.slice(0,450),truncated:lines.length>450,added:lines.filter(l=>l.kind==='add').length,removed:lines.filter(l=>l.kind==='remove').length};
+}
+const samePath=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
+export class ChangeSet{
+ constructor(directory,id,root){if(!/^[a-zA-Z0-9-]{6,100}$/.test(id))throw Error('Ogiltigt ändrings-id.');this.directory=path.join(directory,id);this.id=id;this.root=root;this.queue=Promise.resolve();}
+ async load(){try{const index=JSON.parse(await readFile(path.join(this.directory,'index.json'),'utf8'));if(index.root!==this.root)throw Error('Ändringarna tillhör ett annat projekt.');return index;}catch(e){if(e.code!=='ENOENT')throw e;return {version:1,id:this.id,root:this.root,files:[]};}}
+ async save(index){await mkdir(this.directory,{recursive:true});await writeFile(path.join(this.directory,'index.tmp'),JSON.stringify(index,null,2),'utf8');await rename(path.join(this.directory,'index.tmp'),path.join(this.directory,'index.json'));}
+ mutate(fn){const task=this.queue.then(fn);this.queue=task.catch(()=>{});return task;}
+ async prepare({path:file,before,after}){return this.mutate(async()=>{const index=await this.load();let item=index.files.find(f=>samePath(f.path,file));const key=item?.key||hash(process.platform==='win32'?file.toLowerCase():file);await mkdir(this.directory,{recursive:true});if(!item){item={path:file,key,created:before===null,beforeHash:before===null?null:hash(before),status:'prepared'};if(before!==null)await writeFile(path.join(this.directory,key+'.before'),before,'utf8');index.files.push(item);}await writeFile(path.join(this.directory,key+'.after'),after,'utf8');item.afterHash=hash(after);item.status='prepared';await this.save(index);return file;});}
+ async commit(file){return this.mutate(async()=>{const index=await this.load();const item=index.files.find(f=>f.path===file);if(!item)throw Error('Ändringsjournalen saknas.');item.status='applied';await this.save(index);});}
+ async view(){await this.queue;const index=await this.load();const files=[];for(const item of index.files){const before=item.created?'':await readFile(path.join(this.directory,item.key+'.before'),'utf8');const after=await readFile(path.join(this.directory,item.key+'.after'),'utf8');files.push({...item,diff:lineDiff(before,after)});}return {...index,files};}
+ async inspect(item){const target=path.resolve(this.root,item.path);const rel=path.relative(this.root,target);if(rel.startsWith('..')||path.isAbsolute(rel))throw Error('Otillåten sökväg i ändringsjournal.');const actual=await realpath(target);const realRoot=await realpath(this.root);const actualRel=path.relative(realRoot,actual);const info=await lstat(target);if(actualRel.startsWith('..')||path.isAbsolute(actualRel)||info.isSymbolicLink()||!info.isFile()||info.nlink>1)throw Error('Återställning av länkar är inte tillåten.');if(hash(await readFile(target))!==item.afterHash)throw Error('Filen har ändrats efter denna uppgift. Återställning stoppades för att bevara nyare ändringar: '+item.path);return target;}
+ async restore(file){return this.mutate(async()=>{const index=await this.load();const selected=index.files.filter(item=>item.status!=='restored'&&(!file||item.path===file));if(!selected.length)throw Error('Inga ändringar att återställa.');for(const item of selected)await this.inspect(item);
+ const restored=[];for(const item of selected){const target=await this.inspect(item);if(item.created)await unlink(target);else{const before=await readFile(path.join(this.directory,item.key+'.before'),'utf8');await writeProjectFile(this.root,{path:item.path,content:before,expectedHash:item.afterHash},{backupDir:path.join(this.directory,'undo-backups')});}item.status='restored';item.restoredAt=new Date().toISOString();restored.push(item.path);await this.save(index);}return {restored};});}
+}

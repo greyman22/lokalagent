@@ -1,0 +1,33 @@
+runtime/
+models/
+node_modules/
+**/bin/
+**/obj/
+**/logs/
+artifacts/
+.vs/
+.env
+.env.*
+!.env.example
+
+# Lokala observationer, cache och testrester
+/data/observations.jsonl
+/data/sources/search-cache/
+/data/sources/settings.json
+/lokal-agent-test-*.txt
+*.log
+*.tmp
+
+# Modellvikter ska aldrig checkas in, oavsett mapp
+*.gguf
+*.safetensors
+*.onnx
+*.ckpt
+*.pt
+*.pth
+
+# Lokala editor- och OS-filer
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

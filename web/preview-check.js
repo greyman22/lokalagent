@@ -1,0 +1,4 @@
+// Lätt statisk diagnostik, inte en fullständig JavaScript-parser.
+export function scriptCode(source){return source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n\r]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g,' ');}
+export function dialogCalls(source){return [...new Set([...scriptCode(source).matchAll(/(?<![.\w])(?:window\s*\.\s*)?\b(prompt|alert|confirm)\s*\(/g)].map(match=>match[1]))];}
+export const dialogRepairPrompt='Anpassa den befintliga sajten till preview. Läs index.html, app.js och style.css. Ersätt prompt(), alert() och confirm() med ett vanligt synligt inmatningsfält och en knapp på sidan, eller en HTML-dialog. För Hello world ska användaren kunna skriva en hälsning och klicka på knappen för att uppdatera rubriken. Använd read_file och write_file med expectedHash för riktiga filändringar. Bevara övrig funktion och utseende. Använd inte webbläsarens dialogrutor.';

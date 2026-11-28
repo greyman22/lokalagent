@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "tested-static-site",
+      "title": "Filtrering, tema och kontaktformulär utan beroenden",
+      "text": "Lilla verkstan klarade statisk kontroll och DOM-kontrakt vid 900/390px. Referens för uppdelning i HTML/CSS/JS. Kodutdraget är högst 3000 tecken och kan vara ofullständigt; anpassa och testa i nästa projekt.",
+      "tags": [
+        "html",
+        "javascript",
+        "sajt",
+        "filter"
+      ],
+      "status": "verified",
+      "source": "Godkänt scenario: statiska kontroller och browserkontrakt",
+      "project": "C:\\Users\\rw\\Documents\\LokalAgentProjekt\\HelloWorld\\agent-scenarios\\build-2026-11-27T19-13-55-418Z-364d1e",
+      "files": [
+        "index.html",
+        "style.css",
+        "app.js"
+      ],
+      "snippet": "document.addEventListener('DOMContentLoaded', () => {\n  const cards = document.querySelectorAll('.service-card');\n  const searchInput = document.getElementById('search');\n  const categorySelect = document.getElementById('category');\n  const themeToggle = document.getElementById('theme-toggle');\n  const form = document.getElementById('contact-form');\n  const formStatus = document.getElementById('form-status');\n\n  // Filter cards based on search and category\n  function filterCards() {\n    const searchTerm = searchInput.value.toLowerCase();\n    const selectedCategory = categorySelect.value;\n\n    cards.forEach(card => {\n      const category = card.getAttribute('data-category');\n      const matchesCategory = selectedCategory === 'all' || category === selectedCategory;\n      const matchesSearch = !searchTerm || card.textContent.toLowerCase().includes(searchTerm);\n\n      if (matchesCategory && matchesSearch) {\n        card.style.display = 'block';\n      } else {\n        card.style.display = 'none';\n      }\n    });\n  }\n\n  // Toggle theme\n  themeToggle.addEventListener('click', () => {\n    document.documentElement.dataset.theme = \n      document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';\n    themeToggle.textContent = \n      document.documentElement.dataset.theme === 'light' ? 'Ljus' : 'Mörk';\n  });\n\n  // Form submission\n  form.addEventListener('submit', e => {\n    e.preventDefault();\n    const name = form.querySelector('#name').value;\n    const email = form.querySelector('#email').value;\n    const message = form.querySelector('#message').value;\n\n    if (name && email && message) {\n      formStatus.textContent = 'Tack! Vi kommer att kontakta dig snart.';\n      form.reset();\n    } else {\n      formStatus.textContent = 'Vänligen fyll i alla fält.';\n    }\n  });\n\n  // Initial filter\n  filterCards();\n\n  // Event listeners for search and category\n  searchInput.addEventListener('input', filterCards);\n  categorySelect.addEventListener('change', filterCards);\n});",
+      "createdAt": "2026-11-27T19:19:04.548Z",
+      "updatedAt": "2026-11-27T19:19:04.548Z",
+      "occurrences": 1,
+      "evidence": [
+        "build-2026-11-27T19-13-55-418Z-364d1e"
+      ]
+    }
+  ]
+}

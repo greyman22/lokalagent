@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "preview-dialogs",
+      "title": "Interaktion i preview",
+      "text": "Preview tillåter JavaScript men blockerar prompt(), alert(), confirm() och localStorage i den isolerade ramen. Använd synliga formulärfält, knappar eller HTML-dialog. Visa återkoppling i sidans DOM.",
+      "tags": [
+        "preview",
+        "html",
+        "javascript",
+        "sajt",
+        "site"
+      ],
+      "status": "verified",
+      "source": "Verifierat i Hello world-projektet",
+      "evidence": [],
+      "occurrences": 1,
+      "createdAt": "2026-11-27T18:45:57.212Z"
+    },
+    {
+      "id": "relative-paths",
+      "title": "Projektets sökvägar",
+      "text": "Använd relativa verktygssökvägar: . för projektroten och index.html för en fil. Ett sökvägsformatfel är inte bevis på saknad åtkomst. Läs befintlig fil och skicka hash som expectedHash innan uppdatering.",
+      "tags": [
+        "filer",
+        "projekt",
+        "skapa",
+        "kod"
+      ],
+      "status": "verified",
+      "source": "Verifierat i verktygens regressionstester",
+      "evidence": [],
+      "occurrences": 1,
+      "createdAt": "2026-11-27T18:45:57.217Z"
+    },
+    {
+      "id": "node-http-response-lifecycle",
+      "title": "HTTP-headers före svarskroppen och tester med riktig server",
+      "text": "I Node.js måste alla headers sättas före writeHead(), write() eller end(). Läs och bearbeta preview-filen innan svaret påbörjas. Om ett fel inträffar när headers redan har skickats får felhanteringen inte skicka ett nytt JSON-svar; avbryt det påbörjade svaret. Kontrollera även writableEnded och destroyed. Verifiera HTTP-rutter med en riktig lokal server: enkla responsdubblar kan tillåta setHeader efter writeHead och missa ERR_HTTP_HEADERS_SENT. Behåll previewens sandbox; ändra inte säkerhetsgränser för att rätta svarshanteringen.",
+      "tags": [
+        "node",
+        "http",
+        "server",
+        "headers",
+        "preview",
+        "regression",
+        "test"
+      ],
+      "status": "verified",
+      "source": "Rättat i server.mjs efter rapporterad startkrasch; verifierat med riktig HTTP-server i test/http-preview.test.mjs och dokumenterat i docs/DEVELOPMENT.md",
+      "createdAt": "2026-11-27T21:05:37.891Z",
+      "updatedAt": "2026-11-27T21:47:50.141Z",
+      "occurrences": 2,
+      "evidence": [
+        "manual-fix-2026-11-27-http-headers-sent; test/http-preview.test.mjs; npm test: 43 passed, 1 skipped",
+        "regression:bf544fa819aef617774457c8"
+      ]
+    }
+  ]
+}
